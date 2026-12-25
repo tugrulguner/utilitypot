@@ -68,7 +68,7 @@ import "../styles/screenshot-workspace.css";
     <header>
       <h2>Extracted table</h2>
       <div class="screenshot-review-summary">
-        <p id="screenshot-summary"></p>
+        <p id="screenshot-summary" aria-live="polite"></p>
         <button
           id="screenshot-review-next"
           type="button"
@@ -108,7 +108,8 @@ import "../styles/screenshot-workspace.css";
     </details>
     <p id="screenshot-cell-label" class="notice">
       Select a cell to inspect its source. Scroll the table sideways for more
-      columns; edit incorrect text before exporting.
+      columns. Uncheck a row to leave it out of copied text, CSV and XLSX;
+      recheck it to restore it. Edit incorrect text before exporting.
     </p>
     <canvas
       id="screenshot-cell-crop"

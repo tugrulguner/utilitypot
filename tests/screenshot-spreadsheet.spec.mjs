@@ -27,7 +27,7 @@ test("real local OCR supports editable cells, source selection and exact spreads
   await expect(page.locator("#screenshot-results")).toBeVisible({
     timeout: 30000,
   });
-  const cells = page.locator("#screenshot-table input");
+  const cells = page.locator("#screenshot-table input[data-row]");
   await expect(cells).toHaveCount(16);
   await expect(
     page.getByRole("textbox", { name: "Row 2, column 1", exact: true }),

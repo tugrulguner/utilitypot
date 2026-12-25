@@ -28,7 +28,8 @@ if (root) {
     controller = null,
     table = null,
     reviewAnchor = null;
-  const edited = new Set();
+  const edited = new Set(),
+    excludedRows = new Set();
   const actions = [
     $("#screenshot-copy"),
     $("#screenshot-csv"),
@@ -42,7 +43,8 @@ if (root) {
   function controls() {
     run.disabled = !image || Boolean(controller);
     cancel.disabled = !controller;
-    for (const b of actions) b.disabled = !table;
+    for (const b of actions)
+      b.disabled = !table || excludedRows.size === table.rows.length;
   }
   function invalidate() {
     revision++;
@@ -50,6 +52,7 @@ if (root) {
     controller = null;
     table = null;
     edited.clear();
+    excludedRows.clear();
     reviewAnchor = null;
     $("#screenshot-review-next").hidden = true;
     $("#screenshot-review-next").disabled = true;
@@ -189,7 +192,7 @@ if (root) {
       0,
     );
     $("#screenshot-summary").textContent =
-      `${table.rows.length} rows · ${table.rows[0].length} columns · ${low} ${low === 1 ? "cell" : "cells"} flagged for review. Check every value.`;
+      `${table.rows.length} rows · ${table.rows[0].length} columns · ${table.rows.length - excludedRows.size} of ${table.rows.length} rows selected for export · ${low} ${low === 1 ? "cell" : "cells"} flagged for review. Check every value.`;
     const next = $("#screenshot-review-next");
     next.hidden = low === 0;
     next.disabled = low === 0;
@@ -216,6 +219,25 @@ if (root) {
     const body = document.createElement("tbody");
     table.rows.forEach((row, r) => {
       const tr = document.createElement("tr");
+      const rowHeader = document.createElement("th");
+      rowHeader.scope = "row";
+      const label = document.createElement("label");
+      const include = document.createElement("input");
+      include.type = "checkbox";
+      include.checked = !excludedRows.has(r);
+      include.setAttribute("aria-label", `Export row ${r + 1}`);
+      const rowNumber = document.createElement("span");
+      rowNumber.textContent = `Row ${r + 1}`;
+      label.append(include, rowNumber);
+      rowHeader.append(label);
+      tr.append(rowHeader);
+      include.addEventListener("change", () => {
+        if (include.checked) excludedRows.delete(r);
+        else excludedRows.add(r);
+        tr.classList.toggle("excluded-row", !include.checked);
+        summary();
+        controls();
+      });
       row.forEach((value, c) => {
         const td = document.createElement("td"),
           input = document.createElement("input");
@@ -297,11 +319,14 @@ if (root) {
       .drawImage(preview, x, y, w, h, 0, 0, crop.width, crop.height);
     crop.hidden = false;
   });
+  const exportRows = () =>
+    table?.rows.filter((_, index) => !excludedRows.has(index)) ?? [];
   const options = () => ({ protectFormulas: $("#screenshot-protect").checked });
   $("#screenshot-copy").addEventListener("click", async () => {
-    if (!table) return;
+    const rows = exportRows();
+    if (!rows.length) return;
     try {
-      await navigator.clipboard.writeText(tableTSV(table.rows, options()));
+      await navigator.clipboard.writeText(tableTSV(rows, options()));
       status("Table copied. Paste it into your spreadsheet.");
     } catch (error) {
       status(
@@ -325,10 +350,11 @@ if (root) {
     setTimeout(() => URL.revokeObjectURL(object), 1000);
   }
   $("#screenshot-csv").addEventListener("click", () => {
-    if (!table) return;
+    const rows = exportRows();
+    if (!rows.length) return;
     try {
       download(
-        tableCSV(table.rows, options()),
+        tableCSV(rows, options()),
         "table.csv",
         "text/csv;charset=utf-8",
       );
@@ -337,10 +363,11 @@ if (root) {
     }
   });
   $("#screenshot-xlsx").addEventListener("click", () => {
-    if (!table) return;
+    const rows = exportRows();
+    if (!rows.length) return;
     try {
       download(
-        tableXLSX(table.rows),
+        tableXLSX(rows),
         "table.xlsx",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       );

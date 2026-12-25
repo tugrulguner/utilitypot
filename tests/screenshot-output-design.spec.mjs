@@ -23,7 +23,7 @@ test("unfocused OCR review flags remain visibly distinct in both themes and at a
         const s = getComputedStyle(el),
           normal = getComputedStyle(
             document.querySelector(
-              "#screenshot-table input:not(.needs-review)",
+              "#screenshot-table input[data-row]:not(.needs-review)",
             ),
           );
         return {
@@ -66,7 +66,7 @@ test("OCR result leads with the table and keyboard navigation reaches the flagge
   );
   await expect(page.locator("#screenshot-copy")).toHaveClass(/primary/);
   await expect(
-    page.locator("#screenshot-table tr:nth-child(2) input").first(),
+    page.locator("#screenshot-table tr:nth-child(2) input[data-row]").first(),
   ).toBeInViewport();
   await expect(page.locator("#screenshot-copy")).toBeInViewport();
   const download = async () => {
