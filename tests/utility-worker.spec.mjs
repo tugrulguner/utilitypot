@@ -228,7 +228,9 @@ test("actual Worker and extracted artifact recognize screenshots locally", async
   await expect(page.locator("#screenshot-results")).toBeVisible({
     timeout: 30000,
   });
-  await expect(page.locator("#screenshot-table input")).toHaveCount(16);
+  await expect(page.locator("#screenshot-table input[data-row]")).toHaveCount(
+    16,
+  );
   await expect(
     page.getByRole("textbox", { name: "Row 2, column 1", exact: true }),
   ).toHaveValue("000123");

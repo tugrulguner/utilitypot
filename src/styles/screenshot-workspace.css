@@ -61,6 +61,29 @@
   table-layout: auto;
   border-collapse: collapse;
 }
+.screenshot-workspace .screenshot-table th[scope="row"] {
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  background: var(--night-soft);
+}
+.screenshot-workspace .screenshot-table th label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.4rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.screenshot-workspace .screenshot-table th input {
+  width: 1.15rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+}
+.screenshot-workspace .excluded-row th span {
+  text-decoration: line-through;
+}
 .screenshot-workspace td {
   padding: 0.35rem;
   border: 1px solid var(--line);
